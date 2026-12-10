@@ -43,6 +43,11 @@ test('moderately tall inline math such as fractions, sums and superscripts rende
   }
 });
 
+test('a hat over a capital with a subscript renders at 20-pixel rows', () => {
+  const sentence = String.raw`With $t = \hat A/\sigma_A$, $\langle \hat A \rangle_\rho$ and $\int_0^1 f$ here.`;
+  assert.equal(renderFrame(sentence, 9, 20, 160).placements.length, 3);
+});
+
 test('oversized and invalid inline math fall back to source text', () => {
   for (const latex of [String.raw`\frac{\frac{a}{b}}{\frac{c}{d}}`, String.raw`\unknownMacro{x}`]) {
     assert.equal(renderFrame(`Value $${latex}$ here.`, 10, 22, 120).placements.length, 0);
