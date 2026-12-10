@@ -37,7 +37,9 @@ export function findBlocks(text) {
     const chunks = [line.slice(start[0].length)];
     let last = row;
     while (!chunks.at(-1).includes(end) && last + 1 < lines.length) {
-      if (fenceMark(lines[last + 1])) break;
+      // An equation has no blank row. Before one, this delimiter is the end of an equation
+      // whose start is above the top of the screen, not the start of a new one.
+      if (!lines[last + 1].trim() || fenceMark(lines[last + 1])) break;
       chunks.push(lines[++last]);
     }
     const closing = chunks.at(-1).indexOf(end);
@@ -108,7 +110,7 @@ export function renderFrame(text, cellWidth, cellHeight, paneCols) {
     const padding = block.rows === 1 ? 2 : 8;
     const scale = Math.min(baseScale, (availableWidth - padding) / math.width, (h - padding) / math.height);
     // Inline math must fit one terminal row, so allow it smaller than display math, which can use more rows.
-    if (scale < baseScale * (inline ? 0.6 : 0.75)) continue;
+    if (scale < baseScale * (inline ? 0.55 : 0.75)) continue;
     const mw = math.width * scale, mh = math.height * scale;
     const mathX = inline ? block.col * cellWidth + 1 : paneCols === undefined
       ? block.col * cellWidth + (availableWidth - mw) / 2
