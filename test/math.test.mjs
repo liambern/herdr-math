@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { findBlocks, renderFrame } from '../src/math.mjs';
+import { findInline } from '../src/inline.mjs';
 
 const equation = String.raw`$$
 E = \frac{\langle\Psi|H|\Psi\rangle}{\langle\Psi|\Psi\rangle}
@@ -118,4 +119,29 @@ c &= d
   assert.notEqual(findBlocks(loneSlash)[0].latex, findBlocks(tex)[0].latex);
   assert(findBlocks(loneSlash)[0].latex.includes('b \\\n'));
   assert.equal(renderFrame(terminal, 10, 21, 100).placements.length, 1);
+});
+
+test('an equation cut off by the top of the screen does not change what follows', () => {
+  // The app scrolled so that the first visible $$ closes an equation that starts above.
+  const text = [
+    String.raw`  A = -\sum_n a_n c_n w_n, \qquad B = \sum_n w_n^2`,
+    '  $$',
+    '',
+    String.raw`  One step moves mode $n$ by $w_n = -a_n c_n$.`,
+    '',
+    '  $$',
+    String.raw`  \mathbb{E}\left[2xA - x^2 B_K\right] = \frac{2\rho A^2}{B_K}`,
+    '  $$',
+    '',
+    String.raw`  which is largest at $\rho = 1$.`,
+    '',
+    '  $$',
+    String.raw`  M = \begin{pmatrix} a & b \\ c & d \end{pmatrix}`,
+  ].join('\n');
+  const blocks = findBlocks(text);
+  assert.deepEqual(blocks.map(block => [block.row, block.rows]), [[5, 3]]);
+  assert.deepEqual(findInline(text, blocks).map(span => span.row), [3, 3, 9]);
+  assert.equal(renderFrame(text, 10, 22, 120).placements.length, 4);
+  // The same rows with the start of the first equation still on screen.
+  assert.deepEqual(findBlocks('  $$\n' + text).map(block => block.row), [0, 6]);
 });

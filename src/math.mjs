@@ -37,7 +37,9 @@ export function findBlocks(text) {
     const chunks = [line.slice(start[0].length)];
     let last = row;
     while (!chunks.at(-1).includes(end) && last + 1 < lines.length) {
-      if (fenceMark(lines[last + 1])) break;
+      // An equation has no blank row. Before one, this delimiter is the end of an equation
+      // whose start is above the top of the screen, not the start of a new one.
+      if (!lines[last + 1].trim() || fenceMark(lines[last + 1])) break;
       chunks.push(lines[++last]);
     }
     const closing = chunks.at(-1).indexOf(end);

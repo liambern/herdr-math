@@ -22,7 +22,8 @@ export function findInline(text, displayBlocks = []) {
     // Incomplete display blocks must not turn their contents into inline math.
     const display = /^\s*(?:[•●⏺]\s+)?(\$\$|\\\[|\\begin\{(equation\*?|align\*?|gather\*?|multline\*?)\})/.exec(line);
     if (displayEnd) {
-      if (line.includes(displayEnd)) displayEnd = undefined;
+      // A blank row also ends it: see findBlocks.
+      if (line.includes(displayEnd) || !line.trim()) displayEnd = undefined;
       continue;
     }
     if (display) {
